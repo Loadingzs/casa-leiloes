@@ -3,9 +3,23 @@ import java.sql.Connection;
 import javax.swing.JOptionPane;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 // Implementacao do cadastro e listagem de produtos
 public class ProdutosDAO {
+    private final Supplier<Connection> conexoes;
+    private final Consumer<String> mensagens;
+
+    public ProdutosDAO() {
+        this(() -> new conectaDAO().connectDB(),
+                mensagem -> JOptionPane.showMessageDialog(null, mensagem));
+    }
+
+    ProdutosDAO(Supplier<Connection> conexoes, Consumer<String> mensagens) {
+        this.conexoes = conexoes;
+        this.mensagens = mensagens;
+    }
     
     Connection conn;
     PreparedStatement prep;
@@ -48,17 +62,23 @@ public class ProdutosDAO {
         return listagem;
     }
 
-    public void venderProduto(int id) {
-        try {
-            conn = new conectaDAO().connectDB();
-            String sql = "UPDATE produtos SET status = 'Vendido' WHERE id = ?";
-            prep = conn.prepareStatement(sql);
-            prep.setInt(1, id);
-            prep.executeUpdate();
-            JOptionPane.showMessageDialog(null, "Produto vendido com sucesso!");
+    public boolean venderProduto(int id) {
+        int alterados;
+        String sql = "UPDATE produtos SET status = 'Vendido' WHERE id = ?";
+        try (Connection conexao = conexoes.get();
+                PreparedStatement comando = conexao.prepareStatement(sql)) {
+            comando.setInt(1, id);
+            alterados = comando.executeUpdate();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao vender produto: " + e.getMessage());
+            mensagens.accept("Erro ao vender produto: " + e.getMessage());
+            return false;
         }
+        if (alterados == 0) {
+            mensagens.accept("Venda não registrada. Verifique o ID informado.");
+            return false;
+        }
+        mensagens.accept("Produto vendido com sucesso!");
+        return true;
     }
 
     public ArrayList<ProdutosDTO> listarProdutosVendidos() {
