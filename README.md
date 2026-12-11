@@ -86,7 +86,30 @@ casa-leiloes/
 3. Registre a venda e verifique a alteração de status.
 4. Abra a consulta de vendidos e confirme o registro.
 
-Ainda não há testes automatizados. Como evolução, o projeto pode receber valores monetários decimais, configuração externa de conexão e testes das operações de persistência.
+Ao vender um ID inexistente, a aplicação informa que a venda não foi registrada e mantém o ID preenchido. A confirmação de sucesso e a atualização da listagem só ocorrem quando o `UPDATE` altera uma linha.
+
+## Testes da venda
+
+Com `javac` e `java` do mesmo JDK no PATH, execute a partir da raiz no PowerShell:
+
+```powershell
+$fontes = (Get-ChildItem -LiteralPath src -Filter '*.java').FullName
+javac -encoding UTF-8 -d .test-classes $fontes tests/ProdutosDAOVendaTest.java
+java '-Djava.awt.headless=true' -cp .test-classes ProdutosDAOVendaTest
+```
+
+No Linux/macOS:
+
+```bash
+javac -encoding UTF-8 -d .test-classes src/*.java tests/ProdutosDAOVendaTest.java
+java -Djava.awt.headless=true -cp .test-classes ProdutosDAOVendaTest
+```
+
+Os seis testes não precisam do MySQL, driver JDBC ou bibliotecas de teste. Usam conexões e comandos JDBC simulados para verificar produto inexistente, venda confirmada, erros de preparação/execução, conexão indisponível e chamadas independentes. Também verificam o ID parametrizado e o fechamento dos recursos. Falhas encerram a execução com `AssertionError`, sem depender da opção `-ea`.
+
+O construtor público continua usando a conexão e os avisos Swing habituais. Um construtor com acesso de pacote permite substituir somente essas dependências nos testes de venda. A simulação não substitui a verificação manual da interface nem testes de integração com MySQL.
+
+Como evolução, o projeto pode receber valores monetários decimais, configuração externa de conexão e testes de integração das operações de persistência.
 
 ## Autor
 

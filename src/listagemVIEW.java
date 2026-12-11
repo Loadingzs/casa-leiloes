@@ -124,9 +124,10 @@ public class listagemVIEW extends javax.swing.JFrame {
             return;
         }
         ProdutosDAO produtosdao = new ProdutosDAO();
-        produtosdao.venderProduto(Integer.parseInt(id.trim()));
-        listarProdutos();
-        id_produto_venda.setText("");
+        if (produtosdao.venderProduto(Integer.parseInt(id.trim()))) {
+            listarProdutos();
+            id_produto_venda.setText("");
+        }
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
